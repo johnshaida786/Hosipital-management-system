@@ -2,7 +2,7 @@ import axios from "axios";
 
 // One Axios instance for the whole app. The backend URL comes from frontend/.env
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000",
+  baseURL: import.meta.env.VITE_API_URL || "http://3.27.205.138/api/",
   timeout: 15000,
 });
 
