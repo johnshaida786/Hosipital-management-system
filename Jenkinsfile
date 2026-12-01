@@ -9,7 +9,7 @@ pipeline {
     }
 
     environment {
-        VITE_API_URL = 'http://3.27.205.138/api'
+        VITE_API_URL = 'http://3.27.254.233/api'
     }
 
     stages {
@@ -54,6 +54,15 @@ pipeline {
             steps {
                 archiveArtifacts artifacts: 'dist/**',
                                  fingerprint: true
+            }
+        }
+
+        stage('Deploy Frontend') {
+            steps {
+                sh '''
+                    cp -r dist/. /var/www/hospital/
+                    echo "Frontend deployed successfully"
+                '''
             }
         }
     }
