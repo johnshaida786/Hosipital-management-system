@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -9,7 +8,8 @@ pipeline {
     }
 
     environment {
-        VITE_API_URL = 'http://3.27.254.233/api'
+        // IMPORTANT: Ensure your backend runs on port 5000, or change this number.
+        VITE_API_URL = 'http://3.27.254.233:5000/api'
     }
 
     stages {
@@ -63,6 +63,19 @@ pipeline {
                     cp -r dist/. /var/www/hospital/
                     echo "Frontend deployed successfully"
                 '''
+            }
+        }
+
+        stage('Install & Deploy Backend') {
+            steps {
+                dir('BackendServer') {
+                    sh '''
+                        npm install
+                        # Restarts backend if running, otherwise starts it via pm2
+                        pm2 restart hospital-backend || pm2 start npm --name "hospital-backend" -- start
+                        pm2 save
+                    '''
+                }
             }
         }
     }
