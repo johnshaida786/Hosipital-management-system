@@ -37,20 +37,19 @@ pipeline {
             }
         }
 
-        stage('Deploy Backend') {
+     stage('Deploy Backend') {
             steps {
                 dir('BackendServer') {
                     sh '''
-                        # 1. Copy the backend code into the web folder
-                        sudo rm -rf /var/www/hospital/BackendServer
-                        sudo cp -r . /var/www/hospital/BackendServer
+                        sudo mkdir -p /var/www/hospital/BackendServer
+                        sudo cp -a . /var/www/hospital/BackendServer/
                         
-                        # 2. Install dependencies in the new location
                         cd /var/www/hospital/BackendServer
                         sudo npm install
                         
-                        # 3. Start the backend using PM2
-                        sudo pm2 restart hospital-backend || sudo pm2 start npm --name "hospital-backend" -- start
+                        # Force the environment variables and restart
+                        sudo pm2 delete hospital-backend || true
+                        sudo CLIENT_URL="http://3.27.254.233" JWT_SECRET="X8kL2mP9qR4tW7yZ1aB3cD6eF5gH0jK1" DB_CA_PATH="/var/www/hospital/BackendServer/certs/ca.pem" pm2 start npm --name "hospital-backend" -- start
                         sudo pm2 save
                     '''
                 }
