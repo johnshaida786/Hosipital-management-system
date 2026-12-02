@@ -8,72 +8,50 @@ pipeline {
     }
 
     environment {
-        // IMPORTANT: Ensure your backend runs on port 5000, or change this number.
         VITE_API_URL = 'http://3.27.254.233:5000/api'
     }
 
     stages {
-
         stage('Checkout Frontend') {
-            steps {
-                checkout scm
-            }
+            steps { checkout scm }
         }
 
         stage('Checkout Backend') {
             steps {
                 dir('BackendServer') {
-                    git branch: 'main',
-                        url: 'https://github.com/johnshaida786/BackendServer.git'
+                    git branch: 'main', url: 'https://github.com/johnshaida786/BackendServer.git'
                 }
-            }
-        }
-
-        stage('Check Node.js') {
-            steps {
-                sh '''
-                    node --version
-                    npm --version
-                '''
-            }
-        }
-
-        stage('Install Frontend Dependencies') {
-            steps {
-                sh 'npm install'
             }
         }
 
         stage('Build Frontend') {
             steps {
+                sh 'npm install'
                 sh 'npm run build'
-            }
-        }
-
-        stage('Archive Build') {
-            steps {
-                archiveArtifacts artifacts: 'dist/**',
-                                 fingerprint: true
             }
         }
 
         stage('Deploy Frontend') {
             steps {
-                sh '''
-                    cp -r dist/. /var/www/hospital/
-                    echo "Frontend deployed successfully"
-                '''
+                sh 'sudo cp -r dist/. /var/www/hospital/'
             }
         }
 
-        stage('Install & Deploy Backend') {
+        stage('Deploy Backend') {
             steps {
                 dir('BackendServer') {
                     sh '''
-                        npm install
-                        # Restarts backend if running, otherwise starts it via pm2
-                        pm2 restart hospital-backend || pm2 start npm --name "hospital-backend" -- start
-                        pm2 save
+                        # 1. Copy the backend code into the web folder
+                        sudo rm -rf /var/www/hospital/BackendServer
+                        sudo cp -r . /var/www/hospital/BackendServer
+                        
+                        # 2. Install dependencies in the new location
+                        cd /var/www/hospital/BackendServer
+                        sudo npm install
+                        
+                        # 3. Start the backend using PM2
+                        sudo pm2 restart hospital-backend || sudo pm2 start npm --name "hospital-backend" -- start
+                        sudo pm2 save
                     '''
                 }
             }
